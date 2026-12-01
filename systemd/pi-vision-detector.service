@@ -1,0 +1,12 @@
+[Unit]
+Description=pi-vision detector
+After=network-online.target
+
+[Service]
+WorkingDirectory=__PROJECT__
+ExecStart=__PROJECT__/.venv/bin/python -m pi_vision.detector --config config.toml
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

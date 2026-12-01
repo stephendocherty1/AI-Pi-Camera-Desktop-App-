@@ -1,0 +1,23 @@
+# pi-vision settings. Paths are relative to the project folder.
+
+[camera]
+# Pre-installed with `sudo apt install imx500-all`
+model = "/usr/share/imx500-models/imx500_network_ssd_mobilenetv2_fpnlite_320x320_pp.rpk"
+labels = "assets/coco_labels.txt"   # downloaded by scripts/install.sh
+threshold = 0.55                    # minimum confidence to count a detection (0-1)
+resolution = [1280, 720]            # snapshot size
+
+[events]
+# Only these labels are logged. Leave the list empty to log everything.
+targets = ["person", "cat", "dog", "bird", "car"]
+# Log the same label at most once per this many seconds.
+cooldown_seconds = 30
+
+[storage]
+database = "data/detections.db"
+snapshots = "data/snapshots"
+retention_days = 14
+
+[dashboard]
+host = "0.0.0.0"
+port = 8000

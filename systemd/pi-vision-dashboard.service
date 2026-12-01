@@ -1,0 +1,12 @@
+[Unit]
+Description=pi-vision dashboard
+After=network-online.target
+
+[Service]
+WorkingDirectory=__PROJECT__
+ExecStart=__PROJECT__/.venv/bin/python -m pi_vision.dashboard --config config.toml
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

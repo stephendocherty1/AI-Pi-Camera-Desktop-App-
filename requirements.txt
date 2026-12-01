@@ -1,0 +1,3 @@
+# picamera2, numpy and Pillow come from Raspberry Pi OS (apt), see scripts/install.sh
+flask>=3.0
+pytest>=8.0

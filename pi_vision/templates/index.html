@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="60">
+  <title>pi-vision</title>
+  <style>
+    :root { --bg:#0e1a24; --panel:#152634; --ink:#e8f1f6; --muted:#8fa7b6; --accent:#4fd1a5; --line:#24394a; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+    main { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+    h1 { font-size:28px; margin:0 0 4px; }
+    h2 { font-size:17px; margin:0 0 12px; }
+    .sub { color:var(--muted); margin:0 0 24px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; margin-bottom:16px; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; min-width:0; }
+    .big { font-size:44px; font-weight:700; line-height:1; color:var(--accent); }
+    .row { display:grid; grid-template-columns:90px 1fr 40px; gap:8px; align-items:center; margin:6px 0; }
+    .bar { height:12px; background:var(--accent); border-radius:3px; }
+    .num { text-align:right; font-variant-numeric:tabular-nums; }
+    .hours { display:flex; align-items:flex-end; gap:3px; height:120px; border-bottom:1px solid var(--line); }
+    .hours div { flex:1; background:var(--accent); border-radius:2px 2px 0 0; min-height:2px; }
+    .gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; }
+    figure { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    figure img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; }
+    figcaption { padding:8px 10px; font-size:13px; }
+    figcaption span { color:var(--muted); display:block; }
+    .empty { color:var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>pi-vision</h1>
+  <p class="sub">On-device detection on the Raspberry Pi AI Camera. Watching for: {{ targets | join(", ") }}. Refreshes every minute.</p>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Events, last 24 hours</h2>
+      <div class="big">{{ total_24h }}</div>
+      {% for c in counts_24h %}
+        <div class="row">
+          <span>{{ c.label }}</span>
+          <div class="bar" style="width: {{ (100 * c.n / top) | round(1) if top else 0 }}%"></div>
+          <span class="num">{{ c.n }}</span>
+        </div>
+      {% else %}
+        <p class="empty">Nothing detected yet.</p>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>Activity by hour</h2>
+      {% if hourly_24h %}
+        <div class="hours">
+          {% for h in hourly_24h %}
+            <div title="{{ h.hour }}: {{ h.n }}" style="height: {{ (100 * h.n / peak) | round(1) if peak else 0 }}%"></div>
+          {% endfor %}
+        </div>
+        <p class="sub" style="margin:8px 0 0">{{ hourly_24h[0].hour }} to {{ hourly_24h[-1].hour }}</p>
+      {% else %}
+        <p class="empty">No activity yet.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section>
+    <h2>Latest snapshots</h2>
+    <div class="gallery">
+      {% for r in recent %}
+        <figure>
+          <img src="/snapshots/{{ r.snapshot }}" alt="{{ r.label }}" loading="lazy">
+          <figcaption>{{ r.label }} · {{ "%.0f" | format(r.confidence * 100) }}%<span>{{ r.when }}</span></figcaption>
+        </figure>
+      {% else %}
+        <p class="empty">Snapshots will appear here once something is detected.</p>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+</body>
+</html>
